@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
+
+body{
+  margin:0;
+  background:#f27c2c;
+}
+
+.bg{
+  min-height:100vh;
+  background:
+    linear-gradient(180deg,rgba(242,124,44,.85),rgba(253,231,216,.95)),
+    url("https://files.catbox.moe/pre3ap.png");
+  background-size:cover;
+  background-position:center top;
+  background-repeat:no-repeat;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px 16px;
+}
+
+.card{
+  width:100%;
+  max-width:360px;
+  background:#fff3ea;
+  border-radius:22px;
+  padding:22px 18px 26px;
+  box-shadow:0 14px 32px rgba(0,0,0,.2);
+}
+
+.logo{
+  display:flex;
+  justify-content:center;
+  margin-bottom:16px;
+}
+
+.logo img{
+  width:78px;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border-radius:18px;
+  box-shadow:0 6px 14px rgba(0,0,0,.22);
+}
+
+.input-group{
+  background:#fddcc4;
+  border-radius:28px;
+  display:flex;
+  align-items:center;
+  padding:11px 14px;
+  margin-bottom:14px;
+}
+
+.input-group input{
+  border:none;
+  outline:none;
+  background:transparent;
+  flex:1;
+  font-size:14px;
+}
+
+.code{
+  font-weight:600;
+  margin-right:8px;
+}
+
+.eye{
+  cursor:pointer;
+}
+
+.btn{
+  margin-top:8px;
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:28px;
+  background:#f2690d;
+  color:#fff;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.register{
+  margin-top:16px;
+  text-align:center;
+  font-size:14px;
+  color:#f2690d;
+}
+
+.register a{
+  color:#f2690d;
+  font-weight:700;
+  text-decoration:none;
+}
+
+/* Styling untuk pesan error/sukses */
+#message {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  min-height: 20px;
+  font-weight: 500;
+}
+
+.error-message {
+  color: #ff3b30;
+  animation: fadeOut 2s ease-in-out forwards;
+}
+
+@keyframes fadeOut {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg">
+  <div class="card">
+
+    <div class="logo">
+      <img src="https://files.catbox.moe/wg0w1e.png">
+    </div>
+
+    <div class="input-group">
+      <span class="code">62</span>
+      <input id="phone" type="tel" placeholder="Nomor telepon">
+    </div>
+
+    <div class="input-group">
+      <input id="password" type="password" placeholder="Password">
+      <span class="eye" onclick="toggle()">👁</span>
+    </div>
+
+    <button class="btn" onclick="login()">LOGIN</button>
+    
+    <!-- Elemen untuk menampilkan pesan -->
+    <div id="message"></div>
+
+    <p class="register">Belum punya akun? <a href="register.html">Register</a></p>
+
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<!-- Hapus Firebase config lama, ganti dengan ini -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// 🔥 KONFIGURASI LG INVEST
+const firebaseConfig = {
+  apiKey: "AIzaSyAuJSxpcFZ1QI-dEsEnx2qSqlb0wsvs6Mc",
+  authDomain: "lginvest-776cf.firebaseapp.com",
+  databaseURL: "https://lginvest-776cf-default-rtdb.firebaseio.com",
+  projectId: "lginvest-776cf",
+  storageBucket: "lginvest-776cf.firebasestorage.app",
+  messagingSenderId: "831934282072",
+  appId: "1:831934282072:web:6a8b7a5bcba5d4d1264d2d",
+  measurementId: "G-265YF9DYCF"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.login = async function() {
+  const phone = document.getElementById("phone").value.trim();
+  const password = document.getElementById("password").value;
+  if (!phone || password.length < 6) {
+    alert("Nomor atau password tidak valid");
+    return;
+  }
+
+  const email = phone + "@antamgrow.com"; // bisa diganti @lginvest.com nanti
+
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const uid = userCredential.user.uid;
+    
+    // ✅ SIMPAN USER ID DENGAN KUNCI foxconn_userId
+    localStorage.setItem('foxconn_userId', uid);
+    
+    // Optional: ambil data user dari Firestore
+    const userDoc = await getDoc(doc(db, "users", uid));
+    if (userDoc.exists()) {
+      localStorage.setItem('inviteCode', userDoc.data().inviteCode || '');
+    }
+
+    window.location.href = "home.html";
+  } catch (err) {
+    alert("Login gagal: " + err.message);
+  }
+};
+</script>
+
+</body>
+</html>

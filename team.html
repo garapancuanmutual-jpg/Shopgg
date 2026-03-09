@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Tim Kerja - LG Invest</title>
+
+<!-- Firebase Modular (LG INVEST) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+  import { getFirestore, doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  
+  const firebaseConfig = {
+    apiKey: "AIzaSyAuJSxpcFZ1QI-dEsEnx2qSqlb0wsvs6Mc",
+    authDomain: "lginvest-776cf.firebaseapp.com",
+    databaseURL: "https://lginvest-776cf-default-rtdb.firebaseio.com",
+    projectId: "lginvest-776cf",
+    storageBucket: "lginvest-776cf.firebasestorage.app",
+    messagingSenderId: "831934282072",
+    appId: "1:831934282072:web:6a8b7a5bcba5d4d1264d2d",
+    measurementId: "G-265YF9DYCF"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+  
+  window.firebaseDB = db;
+  console.log("✅ Firebase LG Invest ready");
+</script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;
+    -moz-user-select:none;
+    -ms-user-select:none;
+    user-select:none;
+    touch-action: pan-y;
+}
+html,body{
+    width:100%;
+    height:100%;
+    overscroll-behavior:none;
+}
+body{
+    font-family:Arial,sans-serif;
+    background:#FF8C00;
+    min-height: 100vh;
+    padding-bottom: 140px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+}
+
+/* LOADING SPINNER */
+.loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: white;
+    font-weight: 600;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* HEADER */
+.header{
+    background:#FF8C00;
+    color:#fff;
+    text-align:center;
+    padding: 15px 20px;
+    padding-top: 25px;
+    font-size:20px;
+    font-weight:700;
+    position:sticky;
+    top:0;
+    z-index:50;
+}
+
+/* MAIN */
+.main-content{
+    flex:1;
+    overflow-y:auto;
+    background:linear-gradient(to bottom,#FF8C00 0%,#FFB067 45%,#FFD3A5 100%);
+    padding-bottom: 20px;
+    -webkit-overflow-scrolling:touch;
+}
+
+/* CONTAINER */
+.container{
+    padding:15px;
+}
+
+/* INVITE */
+.invite-section{
+    background:#FFE6D5;
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:20px;
+    border:1px solid rgba(255,255,255,0.3);
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+.invite-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.invite-label{
+    font-size:14px;
+    color:#666;
+    font-weight:600;
+    margin-bottom:5px;
+}
+.invite-code{
+    font-size:24px;
+    font-weight:900;
+    color:#333;
+    letter-spacing:3px;
+    font-family:monospace;
+}
+.copy-btn{
+    background:#FF8C00;
+    color:#fff;
+    border:none;
+    padding:12px 22px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    transition:all 0.2s;
+    border:2px solid white;
+    box-shadow:0 4px 8px rgba(0,0,0,0.2);
+}
+.copy-btn:active{
+    transform:scale(0.95);
+    background:#E67E00;
+}
+
+/* LEVEL CARD */
+.level-card{
+    background:#FFEDE0;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:20px;
+    border:1px solid rgba(255,255,255,0.3);
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+.level-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+.level-left{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    font-size:16px;
+    color:#333;
+}
+.level-left i{
+    color:#FF8C00;
+    font-size:18px;
+}
+.commission-badge{
+    background:#FF8C00;
+    color:#fff;
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.lihat-btn{
+    background:#333;
+    color:#fff;
+    border:none;
+    padding:8px 16px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all 0.2s;
+}
+.lihat-btn:active{
+    transform:scale(0.95);
+    background:#222;
+}
+
+/* STATS */
+.stats-grid{
+    display:flex;
+    justify-content:space-between;
+    margin-top:10px;
+}
+.stats-grid > div{
+    text-align:center;
+    flex:1;
+}
+.stat-value{
+    font-size:18px;
+    font-weight:900;
+    color:#000;
+    margin-bottom:4px;
+    font-family:monospace;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.stat-label{
+    font-size:12px;
+    color:#666;
+    font-weight:600;
+}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    border-top: 1px solid #e0e0e0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+}
+
+.nav-icon {
+    font-size: 20px;
+    color: #888;
+    margin-bottom: 3px;
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #888;
+}
+
+.nav-item.active .nav-icon,
+.nav-item.active .nav-label {
+    color: #FF8C00;
+}
+
+/* RESPONSIVE */
+@media (max-width: 360px) {
+    .header { padding: 15px; font-size: 18px; }
+    .invite-code { font-size: 20px; letter-spacing: 2px; }
+    .copy-btn { padding: 10px 18px; font-size: 13px; }
+    .level-left { font-size: 14px; }
+    .stat-value { font-size: 16px; }
+    .stats-grid > div { padding: 0 3px; }
+    .bottom-nav { padding: 10px 0; }
+}
+
+@media (min-width: 768px) {
+    .container { max-width: 600px; margin: 0 auto; }
+    .bottom-nav { max-width: 600px; margin: 0 auto; width: 100%; left: 50%; transform: translateX(-50%); }
+}
+
+/* HIDE SCROLLBARS */
+@media (max-width: 768px) {
+    body::-webkit-scrollbar { display: none; }
+    body { -ms-overflow-style: none; scrollbar-width: none; }
+    .main-content::-webkit-scrollbar { display: none; }
+    .main-content { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* Error message */
+.error-msg {
+    color: #ff3333;
+    background: rgba(255,255,255,0.9);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<div class="header">Tim Kerja</div>
+
+<div class="main-content">
+<div class="container">
+
+<!-- INVITE SECTION -->
+<div class="invite-section">
+    <div class="invite-row">
+        <div>
+            <div class="invite-label">Kode Invite</div>
+            <div class="invite-code" id="inviteCode">Memuat...</div>
+        </div>
+        <button class="copy-btn" id="copyBtn">Copy</button>
+    </div>
+</div>
+
+<!-- LEVEL 1 -->
+<div class="level-card">
+    <div class="level-header">
+        <div class="level-left"><i class="fas fa-users"></i> Level 1</div>
+        <div class="commission-badge">Komisi 30%</div>
+        <button class="lihat-btn" onclick="viewLevel(1)">Lihat</button>
+    </div>
+    <div class="stats-grid">
+        <div><div class="stat-value" id="level1Members">0</div><div class="stat-label">Total Member</div></div>
+        <div><div class="stat-value" id="level1Deposit">Rp 0</div><div class="stat-label">Total Deposit</div></div>
+        <div><div class="stat-value" id="level1Commission">Rp 0</div><div class="stat-label">Total Komisi</div></div>
+    </div>
+</div>
+
+<!-- LEVEL 2 -->
+<div class="level-card">
+    <div class="level-header">
+        <div class="level-left"><i class="fas fa-users"></i> Level 2</div>
+        <div class="commission-badge">Komisi 3%</div>
+        <button class="lihat-btn" onclick="viewLevel(2)">Lihat</button>
+    </div>
+    <div class="stats-grid">
+        <div><div class="stat-value" id="level2Members">0</div><div class="stat-label">Total Member</div></div>
+        <div><div class="stat-value" id="level2Deposit">Rp 0</div><div class="stat-label">Total Deposit</div></div>
+        <div><div class="stat-value" id="level2Commission">Rp 0</div><div class="stat-label">Total Komisi</div></div>
+    </div>
+</div>
+
+<!-- LEVEL 3 -->
+<div class="level-card">
+    <div class="level-header">
+        <div class="level-left"><i class="fas fa-users"></i> Level 3</div>
+        <div class="commission-badge">Komisi 1%</div>
+        <button class="lihat-btn" onclick="viewLevel(3)">Lihat</button>
+    </div>
+    <div class="stats-grid">
+        <div><div class="stat-value" id="level3Members">0</div><div class="stat-label">Total Member</div></div>
+        <div><div class="stat-value" id="level3Deposit">Rp 0</div><div class="stat-label">Total Deposit</div></div>
+        <div><div class="stat-value" id="level3Commission">Rp 0</div><div class="stat-label">Total Komisi</div></div>
+    </div>
+</div>
+
+<!-- LOADING INDICATOR -->
+<div id="loadingIndicator" class="loading" style="display: none;">
+    <div class="spinner"></div>
+    <div>Memuat data tim...</div>
+</div>
+
+<!-- PESAN ERROR AKAN DITAMPILKAN DI SINI (JIKA ADA) -->
+<div id="errorContainer" style="display: none;" class="error-msg"></div>
+
+</div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+    <a href="home.html" class="nav-item"><i class="fas fa-home nav-icon"></i><div class="nav-label">Home</div></a>
+    <a href="plans.html" class="nav-item"><i class="fas fa-tractor nav-icon"></i><div class="nav-label">Plans</div></a>
+    <a href="team.html" class="nav-item active"><i class="fas fa-users nav-icon"></i><div class="nav-label">Team</div></a>
+    <a href="profile.html" class="nav-item"><i class="fas fa-user nav-icon"></i><div class="nav-label">Profile</div></a>
+</nav>
+
+<script>
+// ============================================
+// KODE UTAMA - LG INVEST FIX
+// TIDAK ADA REDIRECT, TIDAK ADA ALERT
+// ============================================
+
+// Ambil userId dari storage (prioritas foxconn_userId)
+let currentUserId = localStorage.getItem('foxconn_userId') || localStorage.getItem('userId');
+let currentUserInviteCode = localStorage.getItem('inviteCode') || 'LGX2025';
+
+// Elemen DOM
+const inviteCodeEl = document.getElementById('inviteCode');
+const copyBtn = document.getElementById('copyBtn');
+const loadingEl = document.getElementById('loadingIndicator');
+const errorEl = document.getElementById('errorContainer');
+
+// Format Rupiah + singkatan
+function formatCurrency(amount) {
+    if (!amount) return 'Rp 0';
+    if (amount >= 1e9) return 'Rp ' + (amount / 1e9).toFixed(1).replace('.',',') + ' M';
+    if (amount >= 1e6) return 'Rp ' + (amount / 1e6).toFixed(1).replace('.',',') + ' Jt';
+    if (amount >= 1e3) return 'Rp ' + (amount / 1e3).toFixed(1).replace('.',',') + ' Rb';
+    return 'Rp ' + amount.toLocaleString('id-ID');
+}
+
+function formatNumber(num) {
+    if (!num) return '0';
+    if (num >= 1e6) return (num / 1e6).toFixed(1).replace('.',',') + ' Jt';
+    if (num >= 1e3) return (num / 1e3).toFixed(1).replace('.',',') + ' Rb';
+    return num.toLocaleString('id-ID');
+}
+
+// Data demo (cadangan)
+const DEMO_DATA = {
+    level1: { members: 8, deposit: 5250000, commission: 1575000 },
+    level2: { members: 32, deposit: 21000000, commission: 630000 },
+    level3: { members: 128, deposit: 84000000, commission: 840000 }
+};
+
+// Update UI
+function updateTeamUI(data = DEMO_DATA) {
+    document.getElementById('level1Members').textContent = formatNumber(data.level1.members);
+    document.getElementById('level1Deposit').textContent = formatCurrency(data.level1.deposit);
+    document.getElementById('level1Commission').textContent = formatCurrency(data.level1.commission);
+    document.getElementById('level2Members').textContent = formatNumber(data.level2.members);
+    document.getElementById('level2Deposit').textContent = formatCurrency(data.level2.deposit);
+    document.getElementById('level2Commission').textContent = formatCurrency(data.level2.commission);
+    document.getElementById('level3Members').textContent = formatNumber(data.level3.members);
+    document.getElementById('level3Deposit').textContent = formatCurrency(data.level3.deposit);
+    document.getElementById('level3Commission').textContent = formatCurrency(data.level3.commission);
+}
+
+// Tampilkan error di UI (bukan alert)
+function showError(msg) {
+    errorEl.textContent = '⚠️ ' + msg;
+    errorEl.style.display = 'block';
+    setTimeout(() => { errorEl.style.display = 'none'; }, 5000);
+}
+
+// Load data dari Firebase
+async function loadTeamData() {
+    if (!window.firebaseDB) {
+        console.warn('Firebase belum siap, pakai data demo');
+        inviteCodeEl.textContent = currentUserInviteCode;
+        updateTeamUI(DEMO_DATA);
+        return;
+    }
+
+    if (!currentUserId) {
+        console.warn('Tidak ada userId, pakai demo');
+        inviteCodeEl.textContent = currentUserInviteCode;
+        updateTeamUI(DEMO_DATA);
+        return;
+    }
+
+    loadingEl.style.display = 'block';
+    errorEl.style.display = 'none';
+
+    try {
+        const db = window.firebaseDB;
+        const userDocRef = doc(db, 'users', currentUserId);
+        const userSnap = await getDoc(userDocRef);
+
+        if (userSnap.exists()) {
+            const userData = userSnap.data();
+            currentUserInviteCode = userData.inviteCode || 'LGX2025';
+            localStorage.setItem('inviteCode', currentUserInviteCode);
+            inviteCodeEl.textContent = currentUserInviteCode;
+        } else {
+            // User tidak ditemukan di Firebase LG Invest
+            console.warn('User tidak ditemukan di DB, pakai demo');
+            inviteCodeEl.textContent = currentUserInviteCode;
+            updateTeamUI(DEMO_DATA);
+            loadingEl.style.display = 'none';
+            return;
+        }
+
+        // Hitung struktur jaringan
+        const usersRef = collection(db, 'users');
+        const teamStats = {
+            level1: { members: 0, deposit: 0, commission: 0 },
+            level2: { members: 0, deposit: 0, commission: 0 },
+            level3: { members: 0, deposit: 0, commission: 0 }
+        };
+
+        // Level 1
+        const q1 = query(usersRef, where('referrerCode', '==', currentUserInviteCode));
+        const snap1 = await getDocs(q1);
+        teamStats.level1.members = snap1.size;
+
+        for (const doc1 of snap1.docs) {
+            const d1 = doc1.data();
+            const dep1 = parseFloat(d1.totalDeposit || 0);
+            teamStats.level1.deposit += dep1;
+            teamStats.level1.commission += dep1 * 0.30;
+
+            const invite2 = d1.inviteCode;
+            if (invite2) {
+                const q2 = query(usersRef, where('referrerCode', '==', invite2));
+                const snap2 = await getDocs(q2);
+                teamStats.level2.members += snap2.size;
+                for (const doc2 of snap2.docs) {
+                    const d2 = doc2.data();
+                    const dep2 = parseFloat(d2.totalDeposit || 0);
+                    teamStats.level2.deposit += dep2;
+                    teamStats.level2.commission += dep2 * 0.03;
+
+                    const invite3 = d2.inviteCode;
+                    if (invite3) {
+                        const q3 = query(usersRef, where('referrerCode', '==', invite3));
+                        const snap3 = await getDocs(q3);
+                        teamStats.level3.members += snap3.size;
+                        for (const doc3 of snap3.docs) {
+                            const d3 = doc3.data();
+                            const dep3 = parseFloat(d3.totalDeposit || 0);
+                            teamStats.level3.deposit += dep3;
+                            teamStats.level3.commission += dep3 * 0.01;
+                        }
+                    }
+                }
+            }
+        }
+
+        updateTeamUI(teamStats);
+    } catch (err) {
+        console.error('Gagal ambil data:', err);
+        showError('Gagal memuat data, menampilkan data demo');
+        updateTeamUI(DEMO_DATA);
+    } finally {
+        loadingEl.style.display = 'none';
+    }
+}
+
+// Navigasi ke detail level
+window.viewLevel = function(level) {
+    window.location.href = `my-team.html?level=${level}`;
+};
+
+// Copy kode invite
+copyBtn.addEventListener('click', function() {
+    const code = inviteCodeEl.textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        const original = this.innerText;
+        this.innerText = 'Disalin!';
+        setTimeout(() => this.innerText = original, 1500);
+    }).catch(() => {
+        showError('Gagal menyalin');
+    });
+});
+
+// Inisialisasi saat halaman siap
+document.addEventListener('DOMContentLoaded', function() {
+    // Cek userId sekali lagi dari URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const uidFromUrl = urlParams.get('userId');
+    if (uidFromUrl) {
+        currentUserId = uidFromUrl;
+        localStorage.setItem('foxconn_userId', uidFromUrl);
+        localStorage.setItem('userId', uidFromUrl);
+    } else {
+        // Pastikan currentUserId terisi dari storage
+        currentUserId = localStorage.getItem('foxconn_userId') || localStorage.getItem('userId');
+    }
+
+    // Tampilkan kode invite sementara
+    inviteCodeEl.textContent = currentUserInviteCode;
+
+    // Jika tidak ada userId sama sekali, tetap tampilkan demo (TIDAK REDIRECT)
+    if (!currentUserId) {
+        console.warn('Tidak ada userId, pakai data demo permanen');
+        updateTeamUI(DEMO_DATA);
+        return;
+    }
+
+    // Tunggu Firebase siap
+    if (window.firebaseDB) {
+        loadTeamData();
+    } else {
+        setTimeout(() => {
+            if (window.firebaseDB) loadTeamData();
+            else {
+                console.warn('Firebase gagal load, pakai demo');
+                updateTeamUI(DEMO_DATA);
+            }
+        }, 2000);
+    }
+
+    // Refresh tiap 30 detik (jika Firebase tersedia)
+    setInterval(() => {
+        if (window.firebaseDB && currentUserId) loadTeamData();
+    }, 30000);
+
+    // Prevent zoom & right click
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('contextmenu', e => e.preventDefault());
+
+    let lastTap = 0;
+    document.addEventListener('touchend', e => {
+        const now = Date.now();
+        if (now - lastTap < 500) e.preventDefault();
+        lastTap = now;
+    });
+});
+</script>
+
+</body>
+</html>

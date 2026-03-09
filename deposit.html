@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Deposit - FOXCONN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ====== style sama seperti sebelumnya ====== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #FF8C00;
+        }
+        body {
+            min-height: 100vh;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+        .header {
+            background: #FF8C00;
+            color: white;
+            padding: 20px 20px 15px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .header .back-btn {
+            font-size: 24px;
+            color: white;
+            margin-right: 15px;
+            text-decoration: none;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            flex: 1;
+        }
+        .container {
+            padding: 16px;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title i {
+            color: #FF8C00;
+            font-size: 22px;
+        }
+        .input-group {
+            background: #f5f5f5;
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            border: 1px solid #eee;
+        }
+        .input-group span {
+            font-weight: 700;
+            color: #FF8C00;
+            margin-right: 8px;
+            font-size: 16px;
+        }
+        .input-group input {
+            border: none;
+            outline: none;
+            background: transparent;
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .input-group input::placeholder {
+            color: #aaa;
+        }
+        .info-minimal {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .info-minimal i {
+            color: #FF8C00;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #FF8C00, #FF6B00);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+            margin-top: 8px;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .qr-container {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 20px;
+            border: 1px dashed #FF8C00;
+        }
+        .qr-container img {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            background: white;
+            padding: 10px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        .qr-info p {
+            font-size: 14px;
+            color: #333;
+            margin: 5px 0;
+        }
+        .qr-info .trx-id {
+            font-size: 12px;
+            color: #888;
+            word-break: break-all;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,140,0,0.3);
+            border-radius: 50%;
+            border-top-color: #FF8C00;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #e0e0e0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+        }
+        .nav-icon {
+            font-size: 20px;
+            color: #888;
+            margin-bottom: 3px;
+        }
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #888;
+        }
+        .nav-item.active .nav-icon,
+        .nav-item.active .nav-label {
+            color: #FF8C00;
+        }
+        @media (max-width: 360px) {
+            .card { padding: 20px 16px; }
+            .btn { padding: 14px; }
+            .qr-container img { width: 160px; height: 160px; }
+        }
+        @media (min-width: 768px) {
+            .container { max-width: 500px; margin: 0 auto; }
+            .bottom-nav { max-width: 500px; margin: 0 auto; width: 100%; left: 50%; transform: translateX(-50%); }
+        }
+        body::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <h1>Deposit</h1>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-wallet"></i> Isi Saldo
+            </div>
+
+            <div class="input-group">
+                <span>Rp</span>
+                <input type="number" id="amountInput" placeholder="Masukkan nominal" min="100" step="100">
+            </div>
+            <div class="info-minimal">
+                <i class="fas fa-info-circle"></i> Minimal deposit Rp100
+            </div>
+
+            <button class="btn" id="depositBtn" onclick="startDeposit()">BUAT PEMBAYARAN</button>
+
+            <div id="qrSection" style="display: none;" class="qr-container">
+                <img id="qrImage" src="" alt="QRIS">
+                <div class="qr-info">
+                    <p id="amountDisplay"></p>
+                    <p class="trx-id" id="trxIdDisplay"></p>
+                    <div id="statusBadge" class="status-badge status-pending">Menunggu Pembayaran</div>
+                </div>
+            </div>
+
+            <div id="errorMessage" style="color: #ff3b30; font-size: 14px; margin-top: 12px; text-align: center;"></div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="home.html" class="nav-item"><i class="fas fa-home nav-icon"></i><div class="nav-label">Home</div></a>
+        <a href="plans.html" class="nav-item"><i class="fas fa-tractor nav-icon"></i><div class="nav-label">Plans</div></a>
+        <a href="team.html" class="nav-item"><i class="fas fa-users nav-icon"></i><div class="nav-label">Team</div></a>
+        <a href="profile.html" class="nav-item active"><i class="fas fa-user nav-icon"></i><div class="nav-label">Profile</div></a>
+    </nav>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ================= KONFIGURASI FIREBASE (LG INVEST) =================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAuJSxpcFZ1QI-dEsEnx2qSqlb0wsvs6Mc",
+            authDomain: "lginvest-776cf.firebaseapp.com",
+            databaseURL: "https://lginvest-776cf-default-rtdb.firebaseio.com",
+            projectId: "lginvest-776cf",
+            storageBucket: "lginvest-776cf.firebasestorage.app",
+            messagingSenderId: "831934282072",
+            appId: "1:831934282072:web:6a8b7a5bcba5d4d1264d2d",
+            measurementId: "G-265YF9DYCF"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        // ================= KONFIGURASI PROXY =================
+        const PROXY_URL = 'richapps-proxy.php';  // pastikan file ini ada
+        const CREATE_PAYMENT_URL = PROXY_URL + '?action=create';
+        const CHECK_STATUS_URL = PROXY_URL + '?action=status';
+
+        // ================= VARIABEL GLOBAL =================
+        let currentTrxId = null;
+        let currentAmount = 0;
+        let pollInterval = null;
+        const userId = localStorage.getItem('foxconn_userId');
+
+        // Elemen DOM
+        const amountInput = document.getElementById('amountInput');
+        const depositBtn = document.getElementById('depositBtn');
+        const qrSection = document.getElementById('qrSection');
+        const qrImage = document.getElementById('qrImage');
+        const amountDisplay = document.getElementById('amountDisplay');
+        const trxIdDisplay = document.getElementById('trxIdDisplay');
+        const statusBadge = document.getElementById('statusBadge');
+        const errorMsg = document.getElementById('errorMessage');
+
+        // Cek login
+        if (!userId) {
+            alert('Anda harus login terlebih dahulu');
+            window.location.href = 'index.html';
+        }
+
+        // Format Rupiah
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        function showError(msg) {
+            errorMsg.innerText = msg;
+            console.error('[ERROR]', msg);
+        }
+
+        function hideError() {
+            errorMsg.innerText = '';
+        }
+
+        function disableButton(disabled) {
+            depositBtn.disabled = disabled;
+            depositBtn.style.opacity = disabled ? '0.6' : '1';
+        }
+
+        // ================= MODE DUMMY UNTUK TESTING =================
+        const urlParams = new URLSearchParams(window.location.search);
+        const useDummy = urlParams.get('dummy') === '1';
+
+        function simulatePayment(amount) {
+            console.log('MODE DUMMY: Simulasi pembayaran sukses');
+            const dummyTrxId = 'DUMMY_' + Date.now();
+            const dummyQr = 'https://via.placeholder.com/200?text=QRIS+DUMMY';
+            
+            qrImage.src = dummyQr;
+            amountDisplay.innerText = formatRupiah(amount);
+            trxIdDisplay.innerText = 'ID: ' + dummyTrxId;
+            statusBadge.className = 'status-badge status-pending';
+            statusBadge.innerText = 'Menunggu Pembayaran (DUMMY)';
+            qrSection.style.display = 'block';
+            
+            setTimeout(() => {
+                statusBadge.className = 'status-badge status-success';
+                statusBadge.innerText = 'Pembayaran Sukses (DUMMY)';
+                updateUserBalance(amount, dummyTrxId).then(() => {
+                    alert('Deposit dummy berhasil!');
+                    window.location.href = 'profile.html';
+                });
+            }, 5000);
+        }
+
+        // ================= START DEPOSIT =================
+        window.startDeposit = async function() {
+            const amount = parseInt(amountInput.value);
+            if (!amount || amount < 100) {
+                showError('Nominal minimal Rp100');
+                return;
+            }
+            if (amount % 100 !== 0) {
+                showError('Nominal harus kelipatan Rp100');
+                return;
+            }
+
+            if (useDummy) {
+                simulatePayment(amount);
+                return;
+            }
+
+            disableButton(true);
+            hideError();
+
+            try {
+                console.log('Mengirim request ke proxy...', { amount });
+
+                const response = await fetch(CREATE_PAYMENT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: amount })
+                });
+
+                const responseText = await response.text();
+                console.log('Response proxy:', responseText);
+
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch (e) {
+                    throw new Error('Response bukan JSON: ' + responseText);
+                }
+
+                if (data.status !== 'success') {
+                    throw new Error(data.message || 'Gagal membuat pembayaran');
+                }
+
+                if (!data.data || !data.data.trx_id || !data.data.qr_link) {
+                    throw new Error('Response tidak lengkap');
+                }
+
+                const trxId = data.data.trx_id;
+                const qrLink = data.data.qr_link;
+                currentTrxId = trxId;
+                currentAmount = amount;
+
+                qrImage.src = qrLink;
+                amountDisplay.innerText = formatRupiah(amount);
+                trxIdDisplay.innerText = 'ID: ' + trxId;
+                statusBadge.className = 'status-badge status-pending';
+                statusBadge.innerText = 'Menunggu Pembayaran';
+                qrSection.style.display = 'block';
+
+                startPolling(trxId);
+
+            } catch (error) {
+                console.error('Exception:', error);
+                showError('Gagal: ' + error.message);
+                disableButton(false);
+            }
+        };
+
+        // ================= POLLING STATUS =================
+        function startPolling(trxId) {
+            if (pollInterval) clearInterval(pollInterval);
+
+            pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${CHECK_STATUS_URL}&trx_id=${trxId}`);
+                    const responseText = await response.text();
+                    console.log('Polling response:', responseText);
+
+                    let data;
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (e) {
+                        console.warn('Polling response bukan JSON');
+                        return;
+                    }
+
+                    if (data.status === 'success') {
+                        const paymentStatus = data.data?.payment_status || 'PENDING';
+
+                        if (paymentStatus === 'SUCCESS') {
+                            clearInterval(pollInterval);
+                            pollInterval = null;
+                            statusBadge.className = 'status-badge status-success';
+                            statusBadge.innerText = 'Pembayaran Sukses!';
+                            disableButton(false);
+
+                            await updateUserBalance(currentAmount, trxId);
+
+                            alert('Deposit berhasil! Saldo ditambahkan.');
+                            window.location.href = 'profile.html';
+
+                        } else if (paymentStatus === 'EXPIRED' || paymentStatus === 'FAILED') {
+                            clearInterval(pollInterval);
+                            pollInterval = null;
+                            statusBadge.className = 'status-badge status-expired';
+                            statusBadge.innerText = 'Pembayaran Gagal / Kadaluarsa';
+                            disableButton(false);
+                        }
+                        // else PENDING
+                    }
+                } catch (err) {
+                    console.error('Polling error:', err);
+                }
+            }, 5000);
+        }
+
+        // ================= UPDATE SALDO FIRESTORE (VERSI DIPERBAIKI) =================
+        async function updateUserBalance(amount, trxId) {
+            if (!userId) {
+                alert('User tidak ditemukan, silakan login ulang.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                const userRef = db.collection('users').doc(userId);
+                await db.runTransaction(async (transaction) => {
+                    const userDoc = await transaction.get(userRef);
+                    if (!userDoc.exists) {
+                        throw new Error('User tidak ditemukan di database');
+                    }
+
+                    const userData = userDoc.data();
+                    
+                    // Field yang umum digunakan
+                    const currentSaldo = userData.saldo || 0;
+                    const currentTotalDeposit = userData.totalDeposit || 0;
+                    const currentDeposit = userData.deposit || 0; // profile.html pakai ini
+
+                    const newSaldo = currentSaldo + amount;
+                    const newTotalDeposit = currentTotalDeposit + amount;
+                    const newDeposit = currentDeposit + amount;
+
+                    // Siapkan objek update
+                    let updateData = {
+                        saldo: newSaldo,
+                        totalDeposit: newTotalDeposit,
+                        deposit: newDeposit  // supaya profile.html kebaca
+                    };
+
+                    // Jika field 'deposit' belum ada, Firestore akan membuatnya
+                    transaction.update(userRef, updateData);
+
+                    // Catat transaksi
+                    const transactionRef = db.collection('transactions').doc();
+                    transaction.set(transactionRef, {
+                        userId: userId,
+                        type: 'deposit',
+                        amount: amount,
+                        trxId: trxId,
+                        status: 'SUCCESS',
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                });
+                console.log('Saldo, totalDeposit, dan deposit berhasil diupdate');
+            } catch (error) {
+                console.error('Gagal update saldo:', error);
+                showError('Deposit sukses, tetapi gagal update saldo. Hubungi admin. Error: ' + error.message);
+            }
+        }
+
+        // ================= CLEANUP =================
+        window.addEventListener('beforeunload', function() {
+            if (pollInterval) clearInterval(pollInterval);
+        });
+
+        // Cegah zoom & klik kanan
+        document.addEventListener('gesturestart', e => e.preventDefault());
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>
